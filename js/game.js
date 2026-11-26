@@ -31,6 +31,7 @@ class AnalogDarkroomGame {
 
     this.aspectMode = "auto";
     this.activeDexFilter = "ALL";
+    this.nextUnlockTimer = null;
 
     this.bindDOM();
     this.startNewRoll();
@@ -133,6 +134,7 @@ class AnalogDarkroomGame {
     });
 
     document.getElementById("btn-next-frame").addEventListener("click", () => {
+      if (this.phase !== "REVEALED") return;
       this.qIndex++;
       if (this.qIndex >= this.questions.length) {
         this.showSummary();
@@ -379,11 +381,20 @@ class AnalogDarkroomGame {
     document.getElementById("reveal-count").textContent =
       `Print #${this.dexSave.unlocked[pid].count} (Best: ${this.dexSave.unlocked[pid].bestGrade})`;
 
+    // Anti-misclick buffer: briefly lock Next button for 650ms after reveal
     const nextBtn = document.getElementById("btn-next-frame");
-    nextBtn.textContent =
+    const finalLabel =
       this.qIndex + 1 >= this.questions.length
         ? "FINISH ROLL & VIEW SUMMARY →"
         : "ADVANCE FILM TO NEXT FRAME →";
+
+    if (this.nextUnlockTimer) clearTimeout(this.nextUnlockTimer);
+    nextBtn.disabled = true;
+    nextBtn.textContent = "PRINT DEVELOPED...";
+    this.nextUnlockTimer = setTimeout(() => {
+      nextBtn.disabled = false;
+      nextBtn.textContent = finalLabel;
+    }, 650);
   }
 
   showSummary() {
