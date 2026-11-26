@@ -44,7 +44,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 6px;
 }
 
 /* =========================================================
@@ -67,20 +67,20 @@ html, body {
 @media (min-aspect-ratio: 1/1) {
   #game-shell.aspect-auto {
     aspect-ratio: 4 / 3;
-    width: min(98dvw, calc(96dvh * (4 / 3)));
-    height: min(96dvh, calc(98dvw * (3 / 4)));
+    width: min(98dvw, calc(97dvh * (4 / 3)));
+    height: min(97dvh, calc(98dvw * (3 / 4)));
   }
   #game-shell.aspect-auto #workspace {
     flex-direction: row;
   }
   #game-shell.aspect-auto #stage-panel {
-    width: 54%;
+    width: 47%;
     height: 100%;
     border-right: 1px solid var(--border-subtle);
     border-bottom: none;
   }
   #game-shell.aspect-auto #control-panel {
-    width: 46%;
+    width: 53%;
     height: 100%;
   }
 }
@@ -89,70 +89,70 @@ html, body {
 @media (max-aspect-ratio: 1/1) {
   #game-shell.aspect-auto {
     aspect-ratio: 3 / 4;
-    width: min(98dvw, calc(97dvh * (3 / 4)));
-    height: min(97dvh, calc(98dvw * (4 / 3)));
+    width: min(98dvw, calc(98dvh * (3 / 4)));
+    height: min(98dvh, calc(98dvw * (4 / 3)));
   }
   #game-shell.aspect-auto #workspace {
     flex-direction: column;
   }
   #game-shell.aspect-auto #stage-panel {
     width: 100%;
-    height: 44%;
+    height: 33%;
     border-bottom: 1px solid var(--border-subtle);
     border-right: none;
   }
   #game-shell.aspect-auto #control-panel {
     width: 100%;
-    height: 56%;
+    height: 67%;
   }
 }
 
 /* Manual Override: Force 4:3 */
 #game-shell.force-4-3 {
   aspect-ratio: 4 / 3;
-  width: min(98dvw, calc(96dvh * (4 / 3)));
-  height: min(96dvh, calc(98dvw * (3 / 4)));
+  width: min(98dvw, calc(97dvh * (4 / 3)));
+  height: min(97dvh, calc(98dvw * (3 / 4)));
 }
 #game-shell.force-4-3 #workspace {
   flex-direction: row;
 }
 #game-shell.force-4-3 #stage-panel {
-  width: 54%;
+  width: 47%;
   height: 100%;
   border-right: 1px solid var(--border-subtle);
   border-bottom: none;
 }
 #game-shell.force-4-3 #control-panel {
-  width: 46%;
+  width: 53%;
   height: 100%;
 }
 
 /* Manual Override: Force 3:4 */
 #game-shell.force-3-4 {
   aspect-ratio: 3 / 4;
-  width: min(98dvw, calc(97dvh * (3 / 4)));
-  height: min(97dvh, calc(98dvw * (4 / 3)));
+  width: min(98dvw, calc(98dvh * (3 / 4)));
+  height: min(98dvh, calc(98dvw * (4 / 3)));
 }
 #game-shell.force-3-4 #workspace {
   flex-direction: column;
 }
 #game-shell.force-3-4 #stage-panel {
   width: 100%;
-  height: 44%;
+  height: 33%;
   border-bottom: 1px solid var(--border-subtle);
   border-right: none;
 }
 #game-shell.force-3-4 #control-panel {
   width: 100%;
-  height: 56%;
+  height: 67%;
 }
 
 /* =========================================================
    TOP INSTRUMENT BAR
    ========================================================= */
 #top-bar {
-  height: 48px;
-  min-height: 48px;
+  height: 46px;
+  min-height: 46px;
   padding: 0 12px;
   background: linear-gradient(180deg, #1b1e2b 0%, #12151f 100%);
   border-bottom: 1px solid var(--border-subtle);
@@ -227,7 +227,7 @@ html, body {
 }
 
 .stat-val {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-family: 'JetBrains Mono', monospace;
   color: var(--amber-led);
@@ -245,7 +245,7 @@ html, body {
   height: 30px;
   padding: 0 8px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -273,7 +273,7 @@ html, body {
   color: #fff;
   padding: 1px 5px;
   border-radius: 4px;
-  font-size: 0.64rem;
+  font-size: 0.66rem;
 }
 
 /* =========================================================
@@ -287,7 +287,7 @@ html, body {
 }
 
 #stage-panel {
-  padding: 10px;
+  padding: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -320,7 +320,7 @@ html, body {
   align-items: center;
   pointer-events: none;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.66rem;
 }
 
 .optical-overlay-top {
@@ -332,7 +332,7 @@ html, body {
 }
 
 .stage-chip, .film-chip {
-  background: rgba(8, 10, 15, 0.78);
+  background: rgba(8, 10, 15, 0.82);
   backdrop-filter: blur(4px);
   padding: 3px 7px;
   border-radius: 5px;
@@ -349,10 +349,10 @@ html, body {
 }
 
 .exif-text, .luck-text {
-  background: rgba(8, 10, 15, 0.72);
+  background: rgba(8, 10, 15, 0.78);
   padding: 2px 6px;
   border-radius: 4px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .luck-text {
@@ -363,7 +363,7 @@ html, body {
    CONTROL PANEL (RIGHT / BOTTOM)
    ========================================================= */
 #control-panel {
-  padding: 10px 12px;
+  padding: 12px 14px;
   background: var(--bg-panel);
   display: flex;
   flex-direction: column;
@@ -376,7 +376,7 @@ html, body {
   flex-direction: column;
   height: 100%;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .control-view.active {
@@ -395,97 +395,110 @@ html, body {
   40%, 60% { transform: translate3d(6px, 0, 0); }
 }
 
-/* Question View */
+/* =========================================================
+   PHASE 1: LARGE ACCESSIBLE QUESTION & ANSWER FONTS
+   ========================================================= */
+#panel-question {
+  justify-content: flex-start;
+  gap: 10px;
+  overflow-y: auto;
+}
+
 .q-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .part-badge {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--cyan-neon);
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.3);
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 3px 9px;
+  border-radius: 5px;
 }
 
 .diff-badge {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   color: var(--amber-led);
 }
 
 .q-prompt-box {
   background: #10131c;
-  border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--safelight-red);
-  border-radius: 8px;
-  padding: 9px 11px;
-  font-size: clamp(0.82rem, 1.35vw, 0.98rem);
-  line-height: 1.42;
-  color: #f8fafc;
+  border: 1.5px solid var(--border-subtle);
+  border-left: 4px solid var(--safelight-red);
+  border-radius: 10px;
+  padding: 13px 15px;
+  font-size: clamp(1.26rem, 2.25vw, 1.66rem);
+  font-weight: 600;
+  line-height: 1.44;
+  color: #ffffff;
+  flex-shrink: 0;
 }
 
 .q-blank {
   display: inline-block;
-  min-width: 58px;
-  border-bottom: 2px dashed var(--amber-led);
+  min-width: 84px;
+  border-bottom: 3px dashed var(--amber-led);
   color: var(--amber-led);
   font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
-  padding: 0 4px;
+  padding: 0 6px;
 }
 
+/* Full-width 1-column option stack so large answer text never wraps tightly */
 .options-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
+  grid-template-columns: 1fr;
+  gap: 8px;
   flex: 1;
-  align-content: center;
+  align-content: start;
 }
 
 .opt-btn {
-  background: linear-gradient(180deg, #242938 0%, #1b1f2c 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-  padding: 8px 10px;
-  color: var(--text-main);
+  background: linear-gradient(180deg, #262c3d 0%, #1b202e 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: #ffffff;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(0.76rem, 1.2vw, 0.9rem);
-  font-weight: 600;
+  font-size: clamp(1.16rem, 1.95vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
   text-align: left;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   transition: all 0.14s ease;
 }
 
 .opt-btn:hover:not(:disabled) {
-  background: #2c3347;
+  background: #303950;
   border-color: var(--cyan-neon);
   transform: translateY(-1px);
 }
 
 .opt-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 .opt-key {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  border-radius: 5px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.52);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 1.02rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -494,13 +507,13 @@ html, body {
 }
 
 .opt-btn.opt-wrong {
-  background: rgba(255, 42, 85, 0.2);
+  background: rgba(255, 42, 85, 0.24);
   border-color: var(--safelight-red);
-  color: #ff9eb2;
+  color: #ffb3c4;
 }
 
 .opt-btn.opt-correct {
-  background: rgba(57, 255, 136, 0.22);
+  background: rgba(57, 255, 136, 0.26);
   border-color: var(--phosphor-green);
   color: #ffffff;
 }
@@ -508,11 +521,13 @@ html, body {
 /* Explanation Drawer */
 .feedback-drawer {
   background: #261219;
-  border: 1px solid var(--safelight-red);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 0.76rem;
-  line-height: 1.38;
+  border: 1.5px solid var(--safelight-red);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: clamp(1.04rem, 1.6vw, 1.26rem);
+  line-height: 1.42;
+  color: #ffe4ea;
+  flex-shrink: 0;
   animation: slideUp 0.2s ease;
 }
 
@@ -529,30 +544,36 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .feedback-title {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.66rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #ff6b8b;
 }
 
 .mini-close {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
   border: none;
   color: #fff;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
-  padding: 2px 7px;
-  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 5px;
   cursor: pointer;
 }
 
 /* =========================================================
-   PHASE 2: DARKROOM DEVELOPER TRAY
+   PHASE 2: DARKROOM DEVELOPER TRAY (HOLD BUTTON AT TOP)
    ========================================================= */
+.darkroom-layout {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
 .darkroom-header {
   display: flex;
   justify-content: space-between;
@@ -561,26 +582,51 @@ html, body {
 
 .safelight-badge {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #ff6b8b;
   background: rgba(255, 42, 85, 0.15);
   border: 1px solid rgba(255, 42, 85, 0.4);
-  padding: 3px 7px;
+  padding: 4px 9px;
   border-radius: 5px;
 }
 
 .temp-readout {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
+  font-size: 0.84rem;
   color: var(--amber-led);
   font-weight: 700;
 }
 
+.agitate-btn {
+  background: linear-gradient(180deg, #ff2a55 0%, #b81436 100%);
+  color: #fff;
+  border: 1.5px solid #ff7592;
+  border-radius: 10px;
+  padding: 15px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 20px rgba(255, 42, 85, 0.35);
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+
+.agitate-btn:active, .agitate-btn.pressing {
+  transform: scale(0.97);
+  filter: brightness(1.18);
+  background: linear-gradient(180deg, #ff476c 0%, #d11940 100%);
+}
+
 .darkroom-instruction {
-  font-size: 0.78rem;
+  font-size: clamp(0.98rem, 1.5vw, 1.16rem);
   color: var(--text-muted);
-  line-height: 1.35;
+  line-height: 1.42;
 }
 
 .darkroom-instruction strong {
@@ -591,16 +637,16 @@ html, body {
   background: #0e1017;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 10px 12px;
 }
 
 .gauge-labels {
   display: flex;
   justify-content: space-between;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.58rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .sweet-label {
@@ -610,7 +656,7 @@ html, body {
 
 .agitation-track {
   position: relative;
-  height: 22px;
+  height: 26px;
   background: #1a1e2b;
   border-radius: 6px;
   overflow: hidden;
@@ -632,7 +678,7 @@ html, body {
   position: absolute;
   top: 2px;
   bottom: 2px;
-  width: 6px;
+  width: 7px;
   left: 15%;
   background: #ffffff;
   border-radius: 3px;
@@ -643,21 +689,21 @@ html, body {
 .dev-progress-wrap {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .dev-progress-meta {
   display: flex;
   justify-content: space-between;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.66rem;
+  font-size: 0.78rem;
   color: var(--amber-led);
 }
 
 .dev-bar-bg {
-  height: 10px;
+  height: 13px;
   background: #0d0f15;
-  border-radius: 5px;
+  border-radius: 6px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
 }
@@ -669,46 +715,34 @@ html, body {
   transition: width 0.06s linear;
 }
 
-.agitate-btn {
-  background: linear-gradient(180deg, #ff2a55 0%, #b81436 100%);
-  color: #fff;
-  border: 1px solid #ff7592;
-  border-radius: 10px;
-  padding: 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 6px 20px rgba(255, 42, 85, 0.35);
-  transition: transform 0.08s ease, filter 0.1s ease;
-}
-
-.agitate-btn:active, .agitate-btn.pressing {
-  transform: scale(0.97);
-  filter: brightness(1.18);
-  background: linear-gradient(180deg, #ff476c 0%, #d11940 100%);
-}
-
 /* =========================================================
-   PHASE 3: DEVELOPED PHOTO REVEAL
+   PHASE 3: LARGE PLACE TAGS & PHOTO CAPTIONS + BOTTOM BUTTON
    ========================================================= */
+.reveal-layout {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reveal-content-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
 .reveal-top-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
 .rarity-pill, .grade-pill, .new-pill {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 5px;
   letter-spacing: 0.05em;
 }
@@ -738,65 +772,71 @@ html, body {
 
 .reveal-title {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
-  color: #fff;
-  line-height: 1.15;
+  font-size: clamp(1.42rem, 2.45vw, 1.92rem);
+  color: #ffffff;
+  line-height: 1.18;
 }
 
+/* Large Place Location Tag */
 .reveal-location {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: clamp(1.08rem, 1.75vw, 1.36rem);
+  font-weight: 700;
   color: var(--cyan-neon);
+  letter-spacing: 0.02em;
 }
 
+/* Large Landmark Photo Caption Sentence */
 .reveal-desc {
-  font-size: 0.78rem;
-  line-height: 1.38;
-  color: #d5dce8;
-  background: rgba(0, 0, 0, 0.32);
-  padding: 7px 9px;
-  border-radius: 7px;
+  font-size: clamp(1.14rem, 1.85vw, 1.42rem);
+  line-height: 1.48;
+  color: #f1f5f9;
+  background: rgba(0, 0, 0, 0.36);
+  padding: 12px 14px;
+  border-radius: 9px;
   border: 1px solid var(--border-subtle);
 }
 
 .reveal-meta-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 7px;
 }
 
 .meta-cell {
   background: #10131c;
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: 5px 8px;
+  border-radius: 7px;
+  padding: 7px 10px;
   display: flex;
   flex-direction: column;
 }
 
 .meta-k {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.56rem;
+  font-size: 0.66rem;
   color: var(--text-muted);
 }
 
 .meta-v {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--amber-led);
 }
 
 .next-btn, .secondary-btn {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 13px 14px;
+  border-radius: 9px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.76rem;
+  font-size: 0.94rem;
   font-weight: 800;
   cursor: pointer;
   border: none;
-  transition: transform 0.12s ease, filter 0.15s ease;
+  margin-top: auto;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, filter 0.15s ease, opacity 0.2s ease;
 }
 
 .next-btn {
@@ -805,61 +845,67 @@ html, body {
   box-shadow: 0 4px 16px rgba(57, 255, 136, 0.28);
 }
 
+.next-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
 .secondary-btn {
   background: #262b3b;
   color: #fff;
   border: 1px solid var(--border-subtle);
 }
 
-.next-btn:hover, .secondary-btn:hover {
+.next-btn:hover:not(:disabled), .secondary-btn:hover {
   filter: brightness(1.08);
 }
 
 /* Summary View */
 .summary-header h2 {
   font-family: 'Playfair Display', serif;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   margin-top: 4px;
 }
 
 .summary-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 7px;
 }
 
 .sum-box {
   background: #10131c;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  padding: 8px 6px;
+  padding: 9px 6px;
   text-align: center;
 }
 
 .sum-label {
   display: block;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.54rem;
+  font-size: 0.62rem;
   color: var(--text-muted);
 }
 
 .sum-val {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.95rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: var(--phosphor-green);
 }
 
 .summary-note {
-  font-size: 0.78rem;
+  font-size: 1.02rem;
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: 1.46;
 }
 
 .summary-actions {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 /* =========================================================
@@ -904,12 +950,12 @@ html, body {
 
 .dex-header h2 {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.92rem;
+  font-size: 1.05rem;
   color: var(--amber-led);
 }
 
 .dex-header p {
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
 }
 
@@ -917,8 +963,8 @@ html, body {
   background: #252a38;
   color: #fff;
   border: 1px solid var(--border-subtle);
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 7px;
   cursor: pointer;
   font-weight: 700;
@@ -937,9 +983,9 @@ html, body {
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
   border-radius: 5px;
-  padding: 3px 8px;
+  padding: 4px 10px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -955,7 +1001,7 @@ html, body {
   flex: 1;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
   gap: 8px;
   padding-right: 4px;
 }
@@ -1003,15 +1049,15 @@ html, body {
   top: 3px;
   left: 4px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.55rem;
+  font-size: 0.62rem;
   background: rgba(0, 0, 0, 0.72);
   color: var(--amber-led);
-  padding: 1px 4px;
+  padding: 1px 5px;
   border-radius: 3px;
 }
 
 .dex-card-title {
-  font-size: 0.68rem;
+  font-size: 0.84rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -1020,7 +1066,7 @@ html, body {
 
 .dex-card-sub {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.56rem;
+  font-size: 0.66rem;
   color: var(--text-muted);
   display: flex;
   justify-content: space-between;
@@ -1033,10 +1079,10 @@ html, body {
   background: rgba(11, 13, 19, 0.97);
   border: 1.5px solid var(--amber-led);
   border-radius: 10px;
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   z-index: 60;
   overflow-y: auto;
 }
@@ -1047,7 +1093,7 @@ html, body {
 
 .dex-loupe img {
   width: 100%;
-  max-height: 48%;
+  max-height: 40%;
   object-fit: contain;
   background: #050608;
   border-radius: 8px;
@@ -1060,8 +1106,20 @@ html, body {
   flex-wrap: wrap;
 }
 
+.loupe-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loupe-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  margin-top: 2px;
+}
+
 .loupe-desc {
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: #dce2ee;
+  font-size: clamp(1.12rem, 1.8vw, 1.38rem);
+  line-height: 1.48;
+  color: #f1f5f9;
 }
