@@ -1,17 +1,26 @@
 /**
- * ANALOG DARKROOM: 1988 — PROCEDURAL WEB AUDIO ENGINE
- * Synthesizes late-night 1988 Tokyo Citypop/Lo-Fi chords, vinyl crackle,
- * mechanical Nikon SLR shutter clicks, liquid developer sloshing, and rarity fanfares.
+ * ANALOG DARKROOM: 1988 — TURNTABLE MIDI & FOLEY ENGINE
+ * Parses and plays "autumn voyage.mid" through a warm analog vinyl-filtered
+ * electric-piano synthesizer at 30% volume, layered with turntable surface crackle
+ * and mechanical Nikon SLR + darkroom liquid Foley.
  */
 class DarkroomAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
-    this.bgmRunning = false;
-    this.bgmTimer = null;
-    this.step = 0;
     this.masterGain = null;
+    this.musicGain = null;
+    this.musicVolume = 0.30; // 30% volume for "autumn voyage.mid"
     this.lastSloshTime = 0;
+
+    // MIDI playback state
+    this.midiFileName = "autumn voyage.mid";
+    this.midiSong = null;
+    this.midiLoading = false;
+    this.midiLoopTimer = null;
+    this.activeOscillators = [];
+    this.fallbackTimer = null;
+    this.fallbackStep = 0;
   }
 
   init() {
@@ -23,24 +32,43 @@ class DarkroomAudio {
     if (!AudioCtx) return;
 
     this.ctx = new AudioCtx();
+
+    // Master bus for SFX & Foley
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = this.muted ? 0 : 0.42;
+    this.masterGain.gain.value = this.muted ? 0 : 0.45;
     this.masterGain.connect(this.ctx.destination);
 
+    // Dedicated Turntable Music Bus set strictly to 30% volume
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = this.muted ? 0 : this.musicVolume;
+
+    // Warm vinyl record tone shaping (gentle low-pass warmth)
+    this.vinylFilter = this.ctx.createBiquadFilter();
+    this.vinylFilter.type = "lowpass";
+    this.vinylFilter.frequency.value = 1850;
+    this.vinylFilter.Q.value = 0.7;
+
+    this.musicGain.connect(this.vinylFilter);
+    this.vinylFilter.connect(this.ctx.destination);
+
     this.startVinylCrackle();
-    this.startBGM();
+    this.loadAndPlayMidi();
   }
 
   toggleMute() {
     this.init();
     this.muted = !this.muted;
+    const now = this.ctx.currentTime;
     if (this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.42, this.ctx.currentTime, 0.05);
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.45, now, 0.05);
+    }
+    if (this.musicGain) {
+      this.musicGain.gain.setTargetAtTime(this.muted ? 0 : this.musicVolume, now, 0.05);
     }
     return !this.muted;
   }
 
-  // Subtle warm analog vinyl surface noise
+  // Subtle warm analog turntable surface crackle
   startVinylCrackle() {
     if (!this.ctx) return;
     const bufferSize = this.ctx.sampleRate * 3;
@@ -48,7 +76,7 @@ class DarkroomAudio {
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
       const r = Math.random();
-      data[i] = r > 0.9985 ? (Math.random() * 0.35 - 0.175) : (Math.random() * 0.008 - 0.004);
+      data[i] = r > 0.9985 ? (Math.random() * 0.28 - 0.14) : (Math.random() * 0.006 - 0.003);
     }
 
     const noise = this.ctx.createBufferSource();
@@ -57,87 +85,272 @@ class DarkroomAudio {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.value = 1800;
+    filter.frequency.value = 1900;
     filter.Q.value = 0.9;
 
-    const gain = this.ctx.createGain();
-    gain.gain.value = 0.18;
+    const crackleGain = this.ctx.createGain();
+    crackleGain.gain.value = 0.14;
 
     noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.masterGain);
+    filter.connect(crackleGain);
+    crackleGain.connect(this.musicGain);
     noise.start();
   }
 
-  // Late-night 1988 Tokyo Rhodes/Synth Citypop loop
-  startBGM() {
-    if (this.bgmRunning || !this.ctx) return;
-    this.bgmRunning = true;
+  // Load "autumn voyage.mid" and schedule on our warm record-player synth
+  async loadAndPlayMidi() {
+    if (this.midiLoading || this.midiSong) return;
+    this.midiLoading = true;
 
-    // Lush 4-bar chord progression: Fmaj7 -> Em7 -> Dm7 -> G13
+    try {
+      const response = await fetch(encodeURI(this.midiFileName));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const arrayBuffer = await response.arrayBuffer();
+      this.midiSong = this.parseStandardMidi(arrayBuffer);
+
+      if (this.midiSong && this.midiSong.notes.length > 0) {
+        this.scheduleMidiLoop();
+      } else {
+        this.startFallbackTurntableLoop();
+      }
+    } catch (err) {
+      console.warn(`Could not fetch "${this.midiFileName}" directly (using built-in warm record synth):`, err);
+      this.startFallbackTurntableLoop();
+    } finally {
+      this.midiLoading = false;
+    }
+  }
+
+  // Zero-dependency Standard MIDI File (SMF Format 0 & 1) binary parser
+  parseStandardMidi(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    let pos = 0;
+
+    const readStr = (len) => {
+      let s = "";
+      for (let i = 0; i < len && pos < view.byteLength; i++) {
+        s += String.fromCharCode(view.getUint8(pos++));
+      }
+      return s;
+    };
+
+    const readVLQ = () => {
+      let value = 0;
+      while (pos < view.byteLength) {
+        const b = view.getUint8(pos++);
+        value = (value << 7) | (b & 0x7f);
+        if ((b & 0x80) === 0) break;
+      }
+      return value;
+    };
+
+    if (readStr(4) !== "MThd") return null;
+    const headerLen = view.getUint32(pos); pos += 4;
+    const format = view.getUint16(pos); pos += 2;
+    const ntrks = view.getUint16(pos); pos += 2;
+    const division = view.getUint16(pos); pos += 2;
+    if (headerLen > 6) pos += (headerLen - 6);
+
+    const ticksPerQuarter = (division & 0x8000) ? 480 : division;
+    const allEvents = [];
+
+    for (let t = 0; t < ntrks && pos + 8 <= view.byteLength; t++) {
+      const chunkId = readStr(4);
+      const trackLen = view.getUint32(pos); pos += 4;
+      const trackEnd = Math.min(view.byteLength, pos + trackLen);
+
+      if (chunkId !== "MTrk") {
+        pos = trackEnd;
+        continue;
+      }
+
+      let absTick = 0;
+      let runningStatus = 0;
+
+      while (pos < trackEnd) {
+        const delta = readVLQ();
+        absTick += delta;
+        if (pos >= trackEnd) break;
+
+        let status = view.getUint8(pos);
+        if (status < 0x80) {
+          status = runningStatus;
+        } else {
+          pos++;
+          if (status < 0xf0) runningStatus = status;
+        }
+
+        if (status === 0xff) {
+          // Meta event
+          const metaType = view.getUint8(pos++);
+          const len = readVLQ();
+          if (metaType === 0x51 && len === 3 && pos + 3 <= trackEnd) {
+            const mpqn = (view.getUint8(pos) << 16) | (view.getUint8(pos + 1) << 8) | view.getUint8(pos + 2);
+            allEvents.push({ tick: absTick, type: "tempo", mpqn });
+          }
+          pos += len;
+        } else if (status === 0xf0 || status === 0xf7) {
+          const len = readVLQ();
+          pos += len;
+        } else {
+          const cmd = status & 0xf0;
+          const channel = status & 0x0f;
+          const d1 = pos < trackEnd ? view.getUint8(pos++) : 0;
+          const hasTwoBytes = (cmd !== 0xc0 && cmd !== 0xd0);
+          const d2 = (hasTwoBytes && pos < trackEnd) ? view.getUint8(pos++) : 0;
+
+          if (cmd === 0x90 && d2 > 0) {
+            allEvents.push({ tick: absTick, type: "on", note: d1, vel: d2, channel });
+          } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
+            allEvents.push({ tick: absTick, type: "off", note: d1, channel });
+          }
+        }
+      }
+      pos = trackEnd;
+    }
+
+    // Sort events chronologically
+    allEvents.sort((a, b) => a.tick - b.tick);
+
+    let currentMpqn = 500000; // Default 120 BPM
+    let lastTick = 0;
+    let currentTimeSec = 0;
+    const openNotes = new Map();
+    const notes = [];
+
+    for (const ev of allEvents) {
+      const deltaTicks = ev.tick - lastTick;
+      currentTimeSec += (deltaTicks / ticksPerQuarter) * (currentMpqn / 1000000);
+      lastTick = ev.tick;
+
+      if (ev.type === "tempo") {
+        currentMpqn = ev.mpqn;
+      } else if (ev.type === "on") {
+        const key = `${ev.channel}_${ev.note}`;
+        openNotes.set(key, { start: currentTimeSec, vel: ev.vel, note: ev.note, channel: ev.channel });
+      } else if (ev.type === "off") {
+        const key = `${ev.channel}_${ev.note}`;
+        const active = openNotes.get(key);
+        if (active) {
+          notes.push({
+            time: active.start,
+            duration: Math.max(0.08, Math.min(4.0, currentTimeSec - active.start)),
+            note: active.note,
+            vel: active.vel,
+            channel: active.channel
+          });
+          openNotes.delete(key);
+        }
+      }
+    }
+
+    // Close any lingering notes
+    for (const active of openNotes.values()) {
+      notes.push({
+        time: active.start,
+        duration: 0.6,
+        note: active.note,
+        vel: active.vel,
+        channel: active.channel
+      });
+    }
+
+    const totalDuration = Math.max(2, currentTimeSec + 0.6);
+    return { notes, totalDuration, format };
+  }
+
+  scheduleMidiLoop() {
+    if (!this.ctx || !this.midiSong) return;
+
+    const playPass = () => {
+      if (!this.ctx || !this.midiSong) return;
+      const startBase = this.ctx.currentTime + 0.08;
+
+      for (const n of this.midiSong.notes) {
+        // Skip MIDI percussion channel 9 (0-indexed) on melodic oscillators
+        if (n.channel === 9) continue;
+
+        const t0 = startBase + n.time;
+        const t1 = t0 + n.duration;
+        const freq = 440 * Math.pow(2, (n.note - 69) / 12);
+        const amp = Math.min(0.16, (n.vel / 127) * 0.13);
+
+        // Warm Rhodes / Vinyl Electric Piano dual-oscillator voice
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const noteGain = this.ctx.createGain();
+
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, t0);
+
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, t0); // Gentle bell overtone
+        osc2.detune.setValueAtTime(3.5, t0);       // Subtle analog tape chorus
+
+        const overtoneGain = this.ctx.createGain();
+        overtoneGain.gain.value = 0.22;
+
+        noteGain.gain.setValueAtTime(0.0001, t0);
+        noteGain.gain.linearRampToValueAtTime(amp, t0 + 0.022);
+        noteGain.gain.exponentialRampToValueAtTime(Math.max(0.0008, amp * 0.45), t0 + n.duration * 0.65);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.18);
+
+        osc1.connect(noteGain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(noteGain);
+        noteGain.connect(this.musicGain);
+
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t1 + 0.2);
+        osc2.stop(t1 + 0.2);
+      }
+
+      this.midiLoopTimer = setTimeout(playPass, this.midiSong.totalDuration * 1000);
+    };
+
+    playPass();
+  }
+
+  // Fallback warm record synth if "autumn voyage.mid" cannot be loaded over file://
+  startFallbackTurntableLoop() {
+    if (this.fallbackTimer || !this.ctx) return;
+
     const chords = [
-      [174.61, 220.00, 261.63, 329.63], // Fmaj7
-      [164.81, 196.00, 246.94, 293.66], // Em7
-      [146.83, 174.61, 220.00, 261.63], // Dm7
-      [196.00, 246.94, 293.66, 329.63]  // G13
+      [174.61, 220.00, 261.63, 329.63],
+      [164.81, 196.00, 246.94, 293.66],
+      [146.83, 174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66, 329.63]
     ];
-    const bassNotes = [87.31, 82.41, 73.42, 98.00];
 
-    const playStep = () => {
+    const stepTick = () => {
       if (!this.ctx || this.muted) return;
       const now = this.ctx.currentTime;
-      const bar = Math.floor(this.step / 4) % chords.length;
-      const beatInBar = this.step % 4;
+      const bar = Math.floor(this.fallbackStep / 4) % chords.length;
+      const beat = this.fallbackStep % 4;
 
-      // Play warm electric piano chord on beat 0 and syncopated beat 2.5
-      if (beatInBar === 0 || beatInBar === 2) {
-        const chord = chords[bar];
-        chord.forEach((freq, idx) => {
+      if (beat === 0 || beat === 2) {
+        chords[bar].forEach((freq, idx) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          const filter = this.ctx.createBiquadFilter();
-
           osc.type = idx % 2 === 0 ? "triangle" : "sine";
           osc.frequency.setValueAtTime(freq, now);
 
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(950, now);
-
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.045, now + 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+          gain.gain.linearRampToValueAtTime(0.075, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
 
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.masterGain);
-
+          osc.connect(gain);
+          gain.connect(this.musicGain);
           osc.start(now);
-          osc.stop(now + 1.45);
+          osc.stop(now + 1.4);
         });
       }
-
-      // Soft warm bass on beat 0 & 3
-      if (beatInBar === 0 || beatInBar === 3) {
-        const bassOsc = this.ctx.createOscillator();
-        const bassGain = this.ctx.createGain();
-        bassOsc.type = "sine";
-        bassOsc.frequency.setValueAtTime(bassNotes[bar], now);
-
-        bassGain.gain.setValueAtTime(0.001, now);
-        bassGain.gain.linearRampToValueAtTime(0.08, now + 0.03);
-        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-
-        bassOsc.connect(bassGain);
-        bassGain.connect(this.masterGain);
-        bassOsc.start(now);
-        bassOsc.stop(now + 0.6);
-      }
-
-      this.step++;
+      this.fallbackStep++;
     };
 
-    playStep();
-    this.bgmTimer = setInterval(playStep, 520);
+    stepTick();
+    this.fallbackTimer = setInterval(stepTick, 540);
   }
 
   // Mechanical SLR Aperture Dial Click
@@ -164,7 +377,6 @@ class DarkroomAudio {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
 
-    // 1. Mirror slap & shutter curtain noise burst
     const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.14, this.ctx.sampleRate);
     const ch = buf.getChannelData(0);
     for (let i = 0; i < ch.length; i++) {
@@ -187,7 +399,6 @@ class DarkroomAudio {
     nGain.connect(this.masterGain);
     noise.start(now);
 
-    // 2. Xenon flash high-voltage capacitor discharge ping
     const flashOsc = this.ctx.createOscillator();
     const flashGain = this.ctx.createGain();
     flashOsc.type = "sine";
@@ -200,7 +411,6 @@ class DarkroomAudio {
     flashOsc.start(now + 0.01);
     flashOsc.stop(now + 0.2);
 
-    // 3. Film advance lever ratchet (0.22s later)
     for (let k = 0; k < 4; k++) {
       const t = now + 0.22 + k * 0.032;
       const rOsc = this.ctx.createOscillator();
@@ -274,8 +484,8 @@ class DarkroomAudio {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
 
-    const baseArp = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
-    const epicArp = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98]; // Cmaj9#11 sparkle
+    const baseArp = [523.25, 659.25, 783.99, 1046.50];
+    const epicArp = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
     const notes = rarityLevel >= 4 ? epicArp : baseArp;
 
     notes.forEach((freq, idx) => {
